@@ -14,7 +14,6 @@ lib/nvir.ex:251-255 299facf4ec41 Untested before excuse was set up, each block t
 lib/nvir.ex:288-308 22b662235e02 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
 lib/nvir.ex:519 da6c7a6b573f Untested before excuse was set up, each block to test, remove or excuse with a specific reason
 lib/nvir.ex:621 619d45c8bfa9 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/cast.ex:241 658373019e13 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
 lib/nvir/load_error.ex:17-21 b144c761d07c Untested before excuse was set up, each block to test, remove or excuse with a specific reason
 lib/nvir/parser.ex:117 6f042bb8c6e6 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
 lib/nvir/parser.ex:134 87f284e85f58 Untested before excuse was set up, each block to test, remove or excuse with a specific reason

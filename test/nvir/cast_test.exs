@@ -11,11 +11,6 @@ defmodule Nvir.CastTest do
     _ in ArgumentError -> false
   end
 
-  setup do
-    Cast.ignore_warnings()
-    :ok
-  end
-
   describe "atom" do
     test "create the atom if it does not exist" do
       string = inspect(make_ref())
@@ -91,24 +86,9 @@ defmodule Nvir.CastTest do
       assert {:error, :bad_cast} == cast("on", :boolean!)
       assert {:error, :bad_cast} == cast("", :boolean!)
     end
-
-    test "legacy" do
-      # not documented
-      assert {:ok, false} == cast("", :boolean?)
-      assert {:ok, false} == cast("false", :boolean?)
-      assert {:ok, false} == cast("FALSE", :boolean?)
-      assert {:ok, false} == cast("FaLsE", :boolean?)
-      assert {:ok, false} == cast("0", :boolean?)
-      assert {:ok, true} == cast("anything else", :boolean?)
-    end
   end
 
   describe "floats" do
-    test "legacy" do
-      # :float behaves the same as :float!
-      assert {:error, :empty} = cast("", :float)
-    end
-
     test "float conversion" do
       assert {:ok, 1.23} = cast("1.23", :float!)
       assert {:ok, 1.0} = cast("1", :float!)
@@ -127,11 +107,6 @@ defmodule Nvir.CastTest do
   end
 
   describe "integers" do
-    test "legacy" do
-      # :integer behaves the same as :integer!
-      assert {:error, :empty} = cast("", :integer)
-    end
-
     test "integer conversion" do
       assert {:ok, 1} = cast("1", :integer!)
       assert {:ok, -1} = cast("-1", :integer!)
@@ -189,6 +164,15 @@ defmodule Nvir.CastTest do
     test "unknown caster" do
       assert_raise ArgumentError, ~r/unknown cast type.*some_unknown_caster/, fn ->
         cast("...", :some_unknown_caster)
+      end
+    end
+
+    test "removed caster names its replacement" do
+      for {removed, replacement} <- [boolean?: :boolean, integer: :integer!, float: :float!] do
+        err = assert_raise ArgumentError, fn -> cast("1", removed) end
+        message = Exception.message(err)
+        assert message =~ ~r/#{Regex.escape(inspect(removed))}(?![?!\w])/
+        assert message =~ ~r/#{Regex.escape(inspect(replacement))}(?![?!\w])/
       end
     end
   end

@@ -1276,15 +1276,6 @@ defmodule NvirTest do
           assert 1234 = Nvir.env!("SOME_INT", :integer!)
         end
       )
-
-      # legacy :integer has the same behaviour as :integer!
-      Cast.ignore_warnings()
-
-      valid_error!(
-        assert_raise Nvir.CastError, ~r/empty value/, fn ->
-          assert 1234 = Nvir.env!("SOME_INT", :integer)
-        end
-      )
     end
 
     test "empty nil" do
@@ -1473,12 +1464,6 @@ defmodule NvirTest do
     test "built-in ? caster with a default function calls it and returns its result" do
       put_key("SOME_INT", "")
       assert 4000 == Nvir.env!("SOME_INT", :integer?, fn -> 4000 end)
-    end
-
-    test ":boolean? returns false, not the default" do
-      put_key("SOME_FLAG", "")
-      Cast.ignore_warnings()
-      assert false == Nvir.env!("SOME_FLAG", :boolean?, true)
     end
 
     test "caster without suffix (:string) returns an empty string, not the default" do
