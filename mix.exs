@@ -18,6 +18,7 @@ defmodule Nvir.MixProject do
       versioning: versioning(),
       modkit: modkit(),
       elixirc_paths: elixirc_paths(Mix.env()),
+      test_coverage: [tool: ExCoveralls],
       docs: [
         main: "readme",
         extra_section: "GUIDES",
@@ -75,6 +76,7 @@ defmodule Nvir.MixProject do
     [
       # Test
       {:briefly, "~> 0.5.1", only: :test},
+      {:excoveralls, "~> 0.18", only: :test},
 
       # Dev
       {:libdev, ">= 0.0.0", only: [:dev, :test], runtime: false},
@@ -103,7 +105,7 @@ defmodule Nvir.MixProject do
 
   def cli do
     [
-      preferred_envs: [dialyzer: :test, "mod.relocate": :test]
+      preferred_envs: [dialyzer: :test, "mod.relocate": :test, "coveralls.lcov": :test]
     ]
   end
 
