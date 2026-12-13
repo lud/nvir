@@ -111,23 +111,30 @@ defmodule Nvir.MixProject do
 
   defp versioning do
     [
-      annotate: true,
       before_commit: [
         &update_readme/1,
         {:add, "README.md"},
-        &gen_changelog/1,
+        {:add, "guides"},
+        &gen_changelog/2,
         {:add, "CHANGELOG.md"}
       ]
     ]
   end
 
   def update_readme(vsn) do
-    :ok = Readmix.update_file(Readmix.new(vars: %{app_vsn: vsn}), "README.md")
-    :ok
+    rdmx = Readmix.new(vars: %{app_vsn: vsn})
+    :ok = Readmix.update_file(rdmx, "README.md")
+
+    :ok =
+      Enum.each(Path.wildcard("guides/**/*.md"), fn path ->
+        :ok = Readmix.update_file(rdmx, path)
+      end)
   end
 
-  defp gen_changelog(vsn) do
-    case System.cmd("git", ["cliff", "--tag", vsn, "-o", "CHANGELOG.md"], stderr_to_stdout: true) do
+  defp gen_changelog(vsn, info) do
+    args = ["cliff", "--tag", vsn, "--with-tag-message", info.annotation, "-o", "CHANGELOG.md"]
+
+    case System.cmd("git", args, stderr_to_stdout: true) do
       {_, 0} -> IO.puts("Updated CHANGELOG.md with #{vsn}")
       {out, _} -> {:error, "Could not update CHANGELOG.md:\n\n #{out}"}
     end
