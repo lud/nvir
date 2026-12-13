@@ -534,7 +534,7 @@ defmodule Nvir do
   end
 
   defp build_value(v, vars, vars_fallback) do
-    interpolate_var(v, resolver(vars, vars_fallback))
+    Nvir.Parser.interpolate_var(v, resolver(vars, vars_fallback))
   end
 
   defp resolver(vars, vars_fallback) do
@@ -690,16 +690,9 @@ defmodule Nvir do
   end
 
   @doc false
-  @deprecated "Use Nvir.Cast.cast/2"
   defdelegate cast(value, caster), to: Nvir.Cast
 
   defp cast_error(var, caster, reason) do
     %Nvir.CastError{var: var, caster: caster, reason: reason}
-  end
-
-  @doc false
-  @deprecated "Use `Nvir.Parser.interpolate_var/2`"
-  def interpolate_var(chunks, resolver) do
-    Nvir.Parser.interpolate_var(chunks, resolver)
   end
 end
