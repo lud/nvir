@@ -17,6 +17,9 @@ host = env!("HOST", :string!)
 # This will use a default value if the variable is not defined, or otherwise
 # convert the value to an integer.
 port = env!("PORT", :integer!, 4000)
+
+# This will also use the default value if the variable is empty.
+port = env!("PORT", :integer?, 4000)
 ```
 
 
@@ -52,8 +55,10 @@ the value as-is, given it is defined.
 
 Use `env!/3` to provide a default value.
 
-Default values are not used when a variable is found, even if the cast fails, if
-the variable is empty, or whatever.
+The default value is used when the variable is not defined. With a `?` caster it
+is also used when the variable is empty (see [Built-in
+Casters](#built-in-casters)). In any other case the value of the variable is
+cast, and a failed cast raises an exception.
 
 ```elixir
 env!("PORT", :integer!, 4000)
@@ -66,8 +71,8 @@ Default values are not validated by the caster:
 env!("TIMEOUT", :integer!, :infinity)
 ```
 
-If the default value is a function, it is called only if the variable is not
-defined. This is useful when the default value is expensive to compute.
+If the default value is a function, it is called only when the default value is
+used. This is useful when the default value is expensive to compute.
 
 ```elixir
 env!("SECRET_KEY_BASE", :string!, fn ->
@@ -85,7 +90,8 @@ differently when an environment variable value is an empty string.
 * Casters suffixed with `!` like `:integer!` or `:string!` will raise if the
   variable contains an empty string.
 * Casters suffixed with `?` like `:integer?` or `:string?` will convert empty
-  strings to `nil` instead of casting.
+  strings to `nil` instead of casting. When a default value is given to
+  `env!/3`, empty strings return that default value instead.
 * Casters without a suffix exist for types that can be cast from an empty
   string, _i.e._ `:string`, `:atom`, `:existing_atom` and `:boolean`.
 
@@ -98,14 +104,22 @@ HOST=localhost # value is "localhost"
 PORT=          # value is ""
 ```
 
-Remember, as long as the key exists, the default value is never used; this holds
-true for empty string values.
+Empty strings also come from tools that pass variables through, like Docker
+Compose with `PORT: ${PORT}` when `PORT` is not set on the host.
 
 With `PORT=""` in the environment:
 
 * Calling `env!("PORT", :integer!, 4000)` will raise because `""` can't be cast
   to an integer.
-* Calling `env!("PORT", :integer?, 4000)` will return `nil`.
+* Calling `env!("PORT", :integer?, 4000)` will return `4000`.
+* Calling `env!("PORT", :integer?)` will return `nil`.
+
+To get `nil` for an empty string while keeping a default value for an undefined
+variable, use a custom caster:
+
+```elixir
+env!("SENTRY_DSN", fn "" -> {:ok, nil}; dsn -> {:ok, dsn} end, "https://…")
+```
 
 <!-- rdmx :section name:available_casters -->
 
@@ -166,11 +180,11 @@ This behaviour does not exist in Elixir so casters for such types behave the
 same with-or-without the `!` suffix. This means `:integer` and `:float` will
 raise for empty strings.
 
-| Caster      | Description                                                               |
-| ----------- | ------------------------------------------------------------------------- |
-| `:boolean?` | Same as `:boolean`. ⚠️ Returns `false` instead of `nil` for empty strings. |
-| `:integer`  | Same as `:integer!`.                                                      |
-| `:float`    | Same as `:float!`.                                                        |
+| Caster      | Description                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `:boolean?` | Same as `:boolean`. ⚠️ Returns `false` instead of `nil` or the default value for empty strings. |
+| `:integer`  | Same as `:integer!`.                                                                           |
+| `:float`    | Same as `:float!`.                                                                             |
 
 <!-- rdmx /:section -->
 

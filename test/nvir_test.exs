@@ -1367,11 +1367,20 @@ defmodule NvirTest do
     end
 
     test "empty nil" do
-      put_key("SOME_INT", "")
+      put_key("SOME_VAR", "")
 
-      # Not using default as the key is set.
+      # An empty value with a built-in ? caster returns the default.
 
-      assert nil == Nvir.env!("SOME_INT", :integer?, 9999)
+      assert "default" == Nvir.env!("SOME_VAR", :string?, "default")
+      assert :info == Nvir.env!("SOME_VAR", :atom?, :info)
+      assert :info == Nvir.env!("SOME_VAR", :existing_atom?, :info)
+      assert 9999 == Nvir.env!("SOME_VAR", :integer?, 9999)
+      assert 1.5 == Nvir.env!("SOME_VAR", :float?, 1.5)
+    end
+
+    test "non-empty value with a built-in ? caster returns the cast value, not the default" do
+      put_key("SOME_INT", "1234")
+      assert 1234 == Nvir.env!("SOME_INT", :integer?, 9999)
     end
 
     test "missing" do
@@ -1457,6 +1466,30 @@ defmodule NvirTest do
                Nvir.env!("LAZY_DEFAULT", :string, fn ->
                  raise "Should not be called"
                end)
+    end
+  end
+
+  describe "get env var with default, variable set to an empty string" do
+    test "built-in ? caster with a default function calls it and returns its result" do
+      put_key("SOME_INT", "")
+      assert 4000 == Nvir.env!("SOME_INT", :integer?, fn -> 4000 end)
+    end
+
+    test ":boolean? returns false, not the default" do
+      put_key("SOME_FLAG", "")
+      Cast.ignore_warnings()
+      assert false == Nvir.env!("SOME_FLAG", :boolean?, true)
+    end
+
+    test "caster without suffix (:string) returns an empty string, not the default" do
+      put_key("SOME_NAME", "")
+      assert "" == Nvir.env!("SOME_NAME", :string, "app")
+    end
+
+    test "custom caster function is called with an empty string, its result is returned, not the default" do
+      put_key("SOME_DSN", "")
+
+      assert nil == Nvir.env!("SOME_DSN", fn "" -> {:ok, nil} end, "default")
     end
   end
 

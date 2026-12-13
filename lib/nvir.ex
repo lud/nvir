@@ -653,9 +653,10 @@ defmodule Nvir do
   Returns the value of the given `var`, transformed and validated by the given
   `caster`.
 
-  Returns the `default` value if the variable is not defined.
+  Returns the `default` value if the variable is not defined, or if it is empty
+  and the caster is one of the built-in `?` casters, like `:integer?`.
 
-  If `default` is a function, it is called only if the variable is not defined.
+  If `default` is a function, it is called only when the default value is used.
   The returned value from `env!/3` will be the return value of the function.
 
   Raises if the caster validation fails.
@@ -681,15 +682,22 @@ defmodule Nvir do
   def env(var, caster, default) do
     case System.fetch_env(var) do
       {:ok, value} ->
-        cast(var, value, caster)
+        case cast(var, value, caster) do
+          {:ok, nil} when value == "" and is_atom(caster) -> {:ok, default_value(default)}
+          result -> result
+        end
 
       :error ->
-        if is_function(default, 0) do
-          {:ok, default.()}
-        else
-          {:ok, default}
-        end
+        {:ok, default_value(default)}
     end
+  end
+
+  defp default_value(default) when is_function(default, 0) do
+    default.()
+  end
+
+  defp default_value(default) do
+    default
   end
 
   defp cast(var, value, caster) do
