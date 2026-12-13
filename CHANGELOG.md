@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0] - 2026-12-13
+
+**First stable version.** The public API is now stable: breaking changes will only come with a new major version. This release removes the deprecated casters and functions, so upgrading from 0.16 takes the migration steps below.
+
+**Default values for empty variables.** With a `?` caster like `:integer?`, `env!/3` now returns the default value when the variable is defined but empty. Before, it returned `nil`. With `PORT=""` in the environment, `env!("PORT", :integer?, 4000)` now returns `4000`. A function given as the default is now also called in that case. Empty variables are common with tools that pass variables through, like Docker Compose with `PORT: ${PORT}` when `PORT` is not set on the host. `env!/2` without a default still returns `nil`. To keep getting `nil` for an empty variable while having a default for an undefined one, use a custom caster:
+
+```elixir
+env!("SENTRY_DSN", fn "" -> {:ok, nil}; dsn -> {:ok, dsn} end, "https://…")
+```
+
+**Removed casters.** The deprecated casters are removed:
+
+- `:boolean?` → `:boolean`
+- `:integer` → `:integer!`
+- `:float` → `:float!`
+
+**Removed functions.** The deprecated functions are removed:
+
+- `Nvir.enable_sources/3` → `Nvir.dotenv_enable_sources/3`
+- `Nvir.enable_sources/2` → `Nvir.dotenv_enable_sources/2`
+- `Nvir.default_enabled_sources/0` → `Nvir.default_dotenv_sources/0`
+
+**Parse error positions.** When an unexpected word follows a value, as in `KEY="hello"world`, the parse error now reports the column where the word starts, not the column where it ends.
+
+
+### 🚀 Features
+
+- [**breaking**] Use default values for empty variables with ? casters
+- [**breaking**] Remove deprecated :boolean? :integer and :float casters
+- [**breaking**] Remove deprecated enable_sources/2,3 and default_enabled_sources/0
+
+### 🚜 Refactor
+
+- Remove hidden Nvir.interpolate_var/2 and undeprecate Nvir.cast/2
+
+### 📚 Documentation
+
+- Remove deprecated casters from the guide
+
+### ⚙️ Miscellaneous Tasks
+
+- Limit justfile verbosity on mix.deps
+- Setup test excuses
+
 ## [0.16.5] - 2026-07-17
 
 ### 🐛 Bug Fixes

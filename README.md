@@ -30,7 +30,7 @@ As usual, pull the library from your `mix.exs` file.
 ```elixir
 defp deps do
   [
-    {:nvir, "~> 0.16"},
+    {:nvir, "~> 1.0"},
   ]
 end
 ```
