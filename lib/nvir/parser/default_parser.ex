@@ -82,10 +82,10 @@ defmodule Nvir.Parser.DefaultParser do
   end
 
   defp tokenize(<<c::utf8, rest::binary>>, line, col, tokens) when is_start_key_char(c) do
-    {val_rest, col, rest} = take_key_chars(rest, col + 1, [])
+    {val_rest, next_col, rest} = take_key_chars(rest, col + 1, [])
     val = <<c::utf8, val_rest::binary>>
     tokens = [{:keychars, {line, col}, val} | tokens]
-    tokenize(rest, line, col, tokens)
+    tokenize(rest, line, next_col, tokens)
   end
 
   defp tokenize(<<?\n, rest::binary>>, line, col, tokens) do

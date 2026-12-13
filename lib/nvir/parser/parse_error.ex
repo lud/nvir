@@ -26,22 +26,12 @@ defmodule Nvir.Parser.ParseError do
 
     line_range = (start_line - 1)..(line - 1)
 
-    numwidth =
-      cond do
-        line < 10 -> 2
-        line < 100 -> 3
-        line < 1000 -> 4
-        line < 10_000 -> 5
-        true -> 6
-      end
+    numwidth = length(Integer.digits(line)) + 1
 
     extract =
       content
       |> String.split("\n", parts: line + 1)
       |> Enum.slice(line_range)
-      # Add empty lines if missing
-      |> Stream.concat(Stream.repeatedly(fn -> "" end))
-      |> Stream.take(Range.size(line_range))
       |> Enum.with_index(start_line)
       |> Enum.map(fn {textline, lineno} ->
         ["\n", String.pad_leading(Integer.to_string(lineno), numwidth), " ", textline]

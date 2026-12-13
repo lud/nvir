@@ -52,7 +52,7 @@ defmodule Nvir do
       import Nvir
 
       dotenv_loader()
-      |> dotenv_enable_source(:docs, config_env() == :docs)
+      |> dotenv_enable_sources(:docs, config_env() == :docs)
       |> dotenv!(
         docs: ".env.docs",
         dev: ".env.dev",
@@ -108,12 +108,6 @@ defmodule Nvir do
     acc
   end
 
-  @doc false
-  @deprecated "Use `default_dotenv_sources/0`"
-  def default_enabled_sources do
-    default_dotenv_sources()
-  end
-
   defp guess_env do
     with :error <- guess_env_config() do
       guess_env_mix()
@@ -153,7 +147,7 @@ defmodule Nvir do
 
   * `:enabled_sources` - A map of `%{atom => boolean}` values to declare which
     source tags will be enabled when collecting sources. Defaults to the return
-    value of `default_enabled_sources/0`.
+    value of `default_dotenv_sources/0`.
   * `:parser` - The module to parse environment variables files. Defaults to
     `m:Nvir.Parser.DefaultParser`.
   * `:cd` - A directory path to load relative source paths from.
@@ -262,7 +256,7 @@ defmodule Nvir do
   For instance, the following call will load both files:
 
       Nvir.dotenv_loader()
-      |> Nvir.enable_sources(:custom, true)
+      |> Nvir.dotenv_enable_sources(:custom, true)
       |> Nvir.dotenv!(["global.env", custom: "local.env"])
 
   Whereas the following call will only load files that are not wrapped in a tag.
@@ -274,7 +268,7 @@ defmodule Nvir do
   following code, the `.env.test` file will never be loaded:
 
       Nvir.dotenv_loader()
-      |> Nvir.enable_sources(:test, false)
+      |> Nvir.dotenv_enable_sources(:test, false)
       |> Nvir.dotenv!(["global.env", dev: ".env.dev", test: ".env.test"])
 
   """
@@ -282,17 +276,11 @@ defmodule Nvir do
     dotenv_configure(nvir, enabled_sources: Map.put(nvir.enabled_sources, tag, enabled?))
   end
 
-  @deprecated "Use `dotenv_enable_sources/3`"
-  @doc false
-  def enable_sources(nvir, tag, enabled?) when is_atom(tag) and is_boolean(enabled?) do
-    dotenv_enable_sources(nvir, tag, enabled?)
-  end
-
   @doc """
   Like `dotenv_enable_sources/3` but accepts a keyword list or map of sources.
 
       Nvir.dotenv_loader()
-      |> Nvir.dotenv_enable_source(
+      |> Nvir.dotenv_enable_sources(
         custom: true,
         docs: config_env() == :docs
       )
@@ -300,12 +288,6 @@ defmodule Nvir do
   """
   def dotenv_enable_sources(nvir, enum) when is_list(enum) when is_map(enum) do
     dotenv_configure(nvir, enabled_sources: Map.merge(nvir.enabled_sources, Map.new(enum)))
-  end
-
-  @deprecated "Use `dotenv_enable_sources/2`"
-  @doc false
-  def enable_sources(nvir, enum) when is_list(enum) when is_map(enum) do
-    dotenv_enable_sources(nvir, enum)
   end
 
   @doc """
@@ -324,7 +306,7 @@ defmodule Nvir do
   * A string, this is an actual file that we want to load.
   * A `{tag, value}` tuple where the tag is an atom and the value is a source.
     Predefined tags are listed below. Additional tags can be defined with
-    `enable_sources/3`.
+    `dotenv_enable_sources/3`.
   * A list of sources. So a keyword list is a valid source, _i.e._ a list of
     tagged tuples.
 

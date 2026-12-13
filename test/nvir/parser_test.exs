@@ -145,6 +145,14 @@ defmodule Nvir.ParserTest do
              """)
   end
 
+  test "supports indented comment lines", %{parser: parser} do
+    assert %{"K1" => "v1"} =
+             parse_map!(parser, """
+               # This is an indented comment
+             K1=v1
+             """)
+  end
+
   test "supports comment lines without final newline", %{parser: parser} do
     assert %{"K1" => "v1", "K2" => "v2"} =
              parse_map!(parser, """
@@ -590,6 +598,15 @@ defmodule Nvir.ParserTest do
                '''
                """)
     end
+
+    test "escaped backslash", %{parser: parser} do
+      assert %{"A" => "a\\b\n"} =
+               parse_map!(parser, ~S"""
+               A='''
+               a\\b
+               '''
+               """)
+    end
   end
 
   describe "interpolation parsing" do
@@ -891,6 +908,15 @@ defmodule Nvir.ParserTest do
       assert %ParseError{line: 2, col: 1} = e
     end
 
+    test "unexpected EOF after triple single quotes", %{parser: parser} do
+      env = ~S(KEY=''')
+
+      assert {:error, e} = parse(parser, env)
+      msg = valid_parse_error!(e)
+      assert msg =~ "unexpected eof after multiline string start"
+      assert %ParseError{line: 1, col: 8} = e
+    end
+
     test "unexpected character in triple single quotes", %{parser: parser} do
       env = """
       KEY='''.invalid
@@ -1063,6 +1089,29 @@ defmodule Nvir.ParserTest do
       assert %ParseError{line: 1, col: 11} = e
     end
 
+    test "assign operator after value", %{parser: parser} do
+      env = """
+      KEY="hello"=
+      """
+
+      assert {:error, e} = parse(parser, env)
+      msg = valid_parse_error!(e)
+      assert msg =~ ~s(unexpected token "=")
+      assert %ParseError{line: 1, col: 12} = e
+    end
+
+    test "key characters after value are not disclosed", %{parser: parser} do
+      env = """
+      KEY="hello"secret
+      """
+
+      assert {:error, e} = parse(parser, env)
+      msg = valid_parse_error!(e)
+      assert msg =~ ~s(unexpected token "undisclosed token")
+      refute msg =~ ~s(unexpected token "secret")
+      assert %ParseError{line: 1, col: 12} = e
+    end
+
     test "unexpected line", %{parser: parser} do
       env = """
       FOO=foo
@@ -1232,6 +1281,20 @@ defmodule Nvir.ParserTest do
       # comment content ends up in the variable value.
       assert {:error, %ParseError{} = e} = parse(parser, <<"SOME_KEY=x#a", 0, "b\n">>)
       valid_parse_error!(e)
+    end
+  end
+
+  describe "interpolate_var" do
+    test "returns plain strings as-is" do
+      assert "hello" == Parser.interpolate_var("hello", fn _ -> raise "not called" end)
+    end
+
+    test "resolver must return a string or nil" do
+      assert "a--b" == Parser.interpolate_var(["a-", {:var, "X"}, "-b"], fn "X" -> nil end)
+
+      assert_raise RuntimeError, ~r/resolver must return a string for variable "X"/, fn ->
+        Parser.interpolate_var([{:var, "X"}], fn "X" -> 123 end)
+      end
     end
   end
 end

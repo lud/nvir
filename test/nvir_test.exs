@@ -93,6 +93,58 @@ defmodule NvirTest do
         Nvir.dotenv_enable_sources(Nvir.dotenv_loader(), :overwrite, false)
       end
     end
+
+    test "invalid hooks, sources and unknown options are rejected" do
+      for opt <- [
+            enabled_sources: [:docs],
+            before_env_set: :not_a_function,
+            before_env_set_all: :not_a_function,
+            unknown_option: true
+          ] do
+        assert_raise ArgumentError, ~r/invalid dotenv option/, fn ->
+          Nvir.dotenv_configure(Nvir.dotenv_loader(), [opt])
+        end
+      end
+    end
+
+    test "dotenv_enable_sources/2 merges the given sources" do
+      nvir =
+        Nvir.dotenv_new()
+        |> Nvir.dotenv_enable_sources(a: true, b: true)
+        |> Nvir.dotenv_enable_sources(%{b: false, c: true})
+
+      assert %{a: true, b: false, c: true} == nvir.enabled_sources
+    end
+
+    test "default_dotenv_sources/0 has no env tag outside of dev and test" do
+      Mix.env(:prod)
+
+      try do
+        sources = Nvir.default_dotenv_sources()
+        refute Map.has_key?(sources, :test)
+        refute Map.has_key?(sources, :dev)
+        refute Map.has_key?(sources, :prod)
+      after
+        Mix.env(:test)
+      end
+    end
+
+    test "default_dotenv_sources/0 enables CI tags from the environment" do
+      previous = System.get_env("GITLAB_CI")
+
+      on_exit(fn ->
+        case previous do
+          nil -> System.delete_env("GITLAB_CI")
+          value -> System.put_env("GITLAB_CI", value)
+        end
+      end)
+
+      System.put_env("GITLAB_CI", "true")
+      assert %{ci@gitlab: true} = Nvir.default_dotenv_sources()
+
+      System.put_env("GITLAB_CI", "false")
+      refute Map.has_key?(Nvir.default_dotenv_sources(), :ci@gitlab)
+    end
   end
 
   describe "collection of sources" do
@@ -479,6 +531,11 @@ defmodule NvirTest do
       refute msg =~ "hunter2-value"
     end
 
+    test "a directory given as a source is ignored" do
+      dir = Briefly.create!(type: :directory)
+      assert %{} == Nvir.dotenv!(dir)
+    end
+
     test "file with invalid UTF-8 raises LoadError" do
       # 0xE9 is "é" in latin-1, and an invalid byte sequence in UTF-8
       file = create_file(<<"SOME_KEY=", 0xE9, "\n">>)
@@ -651,6 +708,17 @@ defmodule NvirTest do
                "some_atom_key" => "hello=world",
                "USER_HOMEPAGE" => "http://homepage.com/alice"
              } == changes
+    end
+
+    test "the hook must return a pair" do
+      delete_key("REGULAR")
+      regular_file = create_file("REGULAR=val1")
+
+      assert_raise RuntimeError, "invalid :before_env_set hook return value: :hello", fn ->
+        Nvir.dotenv_loader()
+        |> Nvir.dotenv_configure(before_env_set: fn _ -> :hello end)
+        |> Nvir.dotenv!(regular_file)
+      end
     end
   end
 
@@ -1527,6 +1595,42 @@ defmodule NvirTest do
         )
 
       assert Exception.message(err) =~ ":a_raw_reason"
+    end
+
+    test "custom parser errors can be exceptions or strings" do
+      defmodule ExceptionCustomParser do
+        @behaviour Nvir.Parser
+
+        @impl true
+        def parse_file(_) do
+          {:error, %RuntimeError{message: "some exception message"}}
+        end
+      end
+
+      defmodule StringCustomParser do
+        @behaviour Nvir.Parser
+
+        @impl true
+        def parse_file(_) do
+          {:error, "some string reason"}
+        end
+      end
+
+      file = create_file("")
+
+      for {parser, expected} <- [
+            {ExceptionCustomParser, "got: some exception message"},
+            {StringCustomParser, "got: some string reason"}
+          ] do
+        err =
+          assert_raise Nvir.LoadError, fn ->
+            Nvir.dotenv_new()
+            |> Nvir.dotenv_configure(parser: parser)
+            |> Nvir.dotenv!(file)
+          end
+
+        assert Exception.message(err) =~ expected
+      end
     end
   end
 

@@ -5,22 +5,4 @@ report = "cover/lcov.info"
 coverage_command = "mix coveralls.lcov"
 +++
 
-lib/nvir.ex:80 339fb04cbd02 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:86 15bf73952508 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:100-114 ddf606f6895f Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:226 d3e1821fef5a Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:243 8b38ae8e9037 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:251-255 299facf4ec41 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:288-308 22b662235e02 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:519 da6c7a6b573f Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir.ex:621 619d45c8bfa9 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/load_error.ex:17-21 b144c761d07c Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser.ex:117 6f042bb8c6e6 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser.ex:134 87f284e85f58 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/default_parser.ex:160 337c114c755b Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/default_parser.ex:380 aa98d3333557 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/default_parser.ex:476 27be07ad6d87 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/default_parser.ex:498 1426d49478e7 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/default_parser.ex:695 9cec8ebc770c Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/parse_error.ex:33-35 f3bc843f2312 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
-lib/nvir/parser/parse_error.ex:43 6a7d5851ea04 Untested before excuse was set up, each block to test, remove or excuse with a specific reason
+lib/nvir.ex:100-108 7e063ab9eff7 Branches for the other operating systems: only the clause matching :os.type() of the machine running the tests is reached
