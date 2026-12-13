@@ -169,23 +169,6 @@ deployment files. For values that come from the outside world, use the
 `:existing_atom` variants, which only accept values that are already atoms in
 your application.
 
-### Deprecated casters
-
-Those exist for legacy reasons and should be avoided. They will trigger a
-runtime warning when used.
-
-In some languages, using `null` where a number is expected will cast the value
-to a _default type value_, generally `0` and `+0.0` for integers and floats.
-This behaviour does not exist in Elixir so casters for such types behave the
-same with-or-without the `!` suffix. This means `:integer` and `:float` will
-raise for empty strings.
-
-| Caster      | Description                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `:boolean?` | Same as `:boolean`. ⚠️ Returns `false` instead of `nil` or the default value for empty strings. |
-| `:integer`  | Same as `:integer!`.                                                                           |
-| `:float`    | Same as `:float!`.                                                                             |
-
 <!-- rdmx /:section -->
 
 ## Custom Casters
