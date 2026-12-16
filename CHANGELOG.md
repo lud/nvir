@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2026-12-16
+
+### 🐛 Bug Fixes
+
+- Normalize CRLF to LF before tokenizing dotenv files (#112) – by M4aXim
+- Treat bare CR as a line ending and strip a leading UTF-8 BOM in dotenv files
+
 ## [1.0.0] - 2026-12-13
 
 **First stable version.** The public API is now stable: breaking changes will only come with a new major version. This release removes the deprecated casters and functions, so upgrading from 0.16 takes the migration steps below.
@@ -25,7 +32,6 @@ env!("SENTRY_DSN", fn "" -> {:ok, nil}; dsn -> {:ok, dsn} end, "https://…")
 - `Nvir.default_enabled_sources/0` → `Nvir.default_dotenv_sources/0`
 
 **Parse error positions.** When an unexpected word follows a value, as in `KEY="hello"world`, the parse error now reports the column where the word starts, not the column where it ends.
-
 
 ### 🚀 Features
 
