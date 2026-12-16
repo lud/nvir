@@ -95,6 +95,25 @@ defmodule Nvir.ParserTest do
     assert %{"SOME_KEY" => "some value"} = parse_map!(parser, "SOME_KEY=some value")
   end
 
+  test "Windows line endings are not part of dotenv values", %{parser: parser} do
+    env = "A=x\r\nB=\r\nC=\"q\"\r\nD=y # comment\r\nE=a$HOME\r\nS='q'\r\n"
+
+    assert parse_map!(parser, env) == %{
+             "A" => "x",
+             "B" => "",
+             "C" => "q",
+             "D" => "y",
+             "E" => ["a", {:var, "HOME"}],
+             "S" => "q"
+           }
+  end
+
+  test "CRLF normalizes inside multiline quotes without removing a bare CR", %{parser: parser} do
+    env = "MULTI=\"\"\"\r\nfirst\r\nsecond\r\n\"\"\"\r\nBARE=\"a\rb\""
+
+    assert parse_map!(parser, env) == %{"MULTI" => "first\nsecond\n", "BARE" => "a\rb"}
+  end
+
   test "supports utf8", %{parser: parser} do
     assert %{"HÉHÉ" => "héhé"} = parse_map!(parser, "HÉHÉ=héhé")
   end
