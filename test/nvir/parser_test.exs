@@ -108,10 +108,74 @@ defmodule Nvir.ParserTest do
            }
   end
 
-  test "CRLF normalizes inside multiline quotes without removing a bare CR", %{parser: parser} do
-    env = "MULTI=\"\"\"\r\nfirst\r\nsecond\r\n\"\"\"\r\nBARE=\"a\rb\""
+  test "CRLF normalizes inside multiline quotes", %{parser: parser} do
+    env = "MULTI=\"\"\"\r\nfirst\r\nsecond\r\n\"\"\"\r\n"
 
-    assert parse_map!(parser, env) == %{"MULTI" => "first\nsecond\n", "BARE" => "a\rb"}
+    assert parse_map!(parser, env) == %{"MULTI" => "first\nsecond\n"}
+  end
+
+  describe "a bare \\r as a line ending" do
+    test "after an unquoted value at the end of the content", %{parser: parser} do
+      assert {:ok, [{"A", "x"}]} == parse(parser, "A=x\r")
+    end
+
+    test "after an empty value", %{parser: parser} do
+      assert {:ok, [{"B", ""}, {"C", "1"}]} == parse(parser, "B=\rC=1")
+    end
+
+    test "after a closing quote", %{parser: parser} do
+      assert {:ok, [{"A", "q"}, {"B", "s"}]} == parse(parser, "A=\"q\"\rB='s'\r")
+    end
+
+    test "at the end of a comment line", %{parser: parser} do
+      assert {:ok, [{"A", "1"}]} == parse(parser, "# note\rA=1")
+    end
+
+    test "at the end of an inline comment", %{parser: parser} do
+      assert {:ok, [{"A", "x"}, {"B", "1"}]} == parse(parser, "A=x # note\rB=1")
+    end
+
+    test "inside a multiline double quoted value", %{parser: parser} do
+      assert {:ok, [{"M", "first\nsecond\n"}]} ==
+               parse(parser, "M=\"\"\"\rfirst\rsecond\r\"\"\"")
+    end
+
+    test "inside a multiline single quoted value", %{parser: parser} do
+      assert {:ok, [{"M", "first\nsecond\n"}]} == parse(parser, "M='''\rfirst\rsecond\r'''")
+    end
+
+    test "inside a single-line double quoted value", %{parser: parser} do
+      assert {:error, %ParseError{line: 1, col: 5} = e} = parse(parser, "K=\"a\rb\"")
+      assert valid_parse_error!(e) =~ "unexpected newline"
+    end
+
+    test "inside a single-line single quoted value", %{parser: parser} do
+      assert {:error, %ParseError{line: 1, col: 5} = e} = parse(parser, "K='a\rb'")
+      assert valid_parse_error!(e) =~ "unexpected newline"
+    end
+  end
+
+  test "\\n, \\r\\n and a bare \\r between definitions, mixed in one content", %{
+    parser: parser
+  } do
+    assert {:ok, [{"A", "1"}, {"B", "2"}, {"C", "3"}, {"D", "4"}]} ==
+             parse(parser, "A=1\nB=2\r\nC=3\rD=4")
+  end
+
+  describe "the line of a ParseError" do
+    test "after \\r\\n line endings", %{parser: parser} do
+      assert {:error, %ParseError{line: 3} = e} = parse(parser, "A=1\r\nB=2\r\nC=\"x")
+      valid_parse_error!(e)
+    end
+
+    test "after bare \\r line endings", %{parser: parser} do
+      assert {:error, %ParseError{line: 3} = e} = parse(parser, "A=1\rB=2\rC=\"x")
+      valid_parse_error!(e)
+    end
+  end
+
+  test "a UTF-8 BOM at the start of the content is ignored", %{parser: parser} do
+    assert {:ok, [{"A", "x"}]} == parse(parser, "\uFEFFA=x\n")
   end
 
   test "supports utf8", %{parser: parser} do

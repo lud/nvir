@@ -42,12 +42,24 @@ defmodule Nvir.Parser.DefaultParser do
   `source_path` names the source in error messages.
   """
   def parse_string(content, source_path \\ "(nofile)") when is_binary(content) do
-    tokens = content |> :binary.replace("\r\n", "\n", [:global]) |> tokenize()
+    tokens = content |> strip_bom() |> normalize_line_endings() |> tokenize()
     entries = parse(tokens)
     {:ok, entries}
   catch
     {:parse_error, line, col, errmsg} ->
       {:error, convert_error(line, col, errmsg, content, source_path)}
+  end
+
+  defp strip_bom(<<0xFEFF::utf8, rest::binary>>) do
+    rest
+  end
+
+  defp strip_bom(content) do
+    content
+  end
+
+  defp normalize_line_endings(content) do
+    :binary.replace(content, ["\r\n", "\r"], "\n", [:global])
   end
 
   defp convert_error(line, col, errmsg, content, source_path) do
