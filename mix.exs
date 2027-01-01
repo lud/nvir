@@ -25,6 +25,7 @@ defmodule Nvir.MixProject do
         source_ref: "v#{@version}",
         source_url: @source_url,
         extras: doc_extras(),
+        skip_undefined_reference_warnings_on: ["CHANGELOG.md"],
         groups_for_extras: groups_for_extras()
       ]
     ]
