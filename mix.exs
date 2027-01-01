@@ -2,7 +2,7 @@ defmodule Nvir.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/lud/nvir"
-  @version "1.0.1"
+  @version "1.0.2"
 
   def project do
     [

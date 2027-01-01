@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2] - 2027-01-01
+
+### 🐛 Bug Fixes
+
+- Correctly format :empty errors from custom casters
+
 ## [1.0.1] - 2026-12-16
 
 ### 🐛 Bug Fixes
