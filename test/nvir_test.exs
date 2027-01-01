@@ -1490,6 +1490,20 @@ defmodule NvirTest do
       )
     end
 
+    test "custom cast returning empty error" do
+      put_key("SOME_INT", "")
+
+      err =
+        valid_error!(
+          assert_raise Nvir.CastError, fn ->
+            Nvir.env!("SOME_INT", fn value -> Cast.cast(value, :integer!) end)
+          end
+        )
+
+      assert "could not cast environment variable \"SOME_INT\": value does not satisfy custom caster (empty value)" ==
+               Exception.message(err)
+    end
+
     test "custom cast returning unknown reason" do
       put_key("SOME_INT", "hello")
 

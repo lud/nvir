@@ -28,6 +28,10 @@ defmodule Nvir.CastError do
     "value does not satisfy #{inspect(caster)} (empty value)"
   end
 
+  defp format_reason(:empty, caster) when is_function(caster) do
+    "value does not satisfy custom caster (empty value)"
+  end
+
   defp format_reason(message, caster) when is_binary(message) and is_function(caster, 1) do
     message
   end
